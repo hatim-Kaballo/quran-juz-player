@@ -1,0 +1,27 @@
+workflows:
+  default-workflow:
+    name: Default Workflow
+    max_build_duration: 60
+    environment:
+      flutter: stable
+      xcode: latest
+    scripts:
+      - name: Unzip project
+        script: |
+          echo "Unzipping Flutter project…"
+          unzip -o quran_app_https.zip -d .
+          if [ -d quran_app ]; then
+            shopt -s dotglob
+            mv quran_app/* .
+          fi
+          ls -la
+      - name: Flutter pub get
+        script: flutter pub get
+      - name: Build Android (AAB)
+        script: flutter build appbundle --release
+      - name: Build iOS (IPA, no codesign)
+        script: flutter build ipa --no-codesign
+    artifacts:
+      - build/**/outputs/**/*.aab
+      - build/ios/ipa/*.ipa
+      - build/**/outputs/**/mapping.txt
